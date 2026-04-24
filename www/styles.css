@@ -1,0 +1,798 @@
+/* ==========================================================================
+   Labour Market Statistical Briefing — UI (v2)
+   GOV.UK identity, modern polish: soft shadows, generous whitespace,
+   refined typography. Keeps yellow focus ring + 2px input borders for a11y.
+   ========================================================================== */
+
+/* ---------- Tokens ----------------------------------------------------- */
+:root {
+  --text:          #0b0c0c;
+  --text-muted:    #4b5563;
+  --text-subtle:   #6b7280;
+  --surface:       #ffffff;
+  --surface-2:     #f8fafc;
+  --surface-3:     #eef2f7;
+  --border:        #e5e7eb;
+  --border-strong: #0b0c0c;
+
+  --blue:          #1d70b8;
+  --blue-dark:     #003078;
+  --blue-ink:      #0b2545;
+  --blue-soft:     #eaf2fa;
+
+  --green:         #00703c;
+  --green-dark:    #002d18;
+  --green-soft:    #e7f3ec;
+
+  --red:           #d4351c;
+  --red-dark:      #6e1509;
+  --orange:        #f47738;
+  --orange-soft:   #fff0e4;
+  --yellow:        #ffdd00;
+
+  --radius-sm: 6px;
+  --radius:    10px;
+  --radius-lg: 14px;
+
+  --shadow-xs: 0 1px 2px rgba(15,23,42,0.04);
+  --shadow-sm: 0 1px 2px rgba(15,23,42,0.04), 0 1px 3px rgba(15,23,42,0.06);
+  --shadow-md: 0 1px 2px rgba(15,23,42,0.05), 0 6px 16px rgba(15,23,42,0.06);
+  --shadow-lg: 0 2px 4px rgba(15,23,42,0.06), 0 16px 40px rgba(15,23,42,0.10);
+
+  --container: 1160px;
+
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; min-height: 100vh; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Inter', 'Source Sans Pro', -apple-system, BlinkMacSystemFont,
+               'Segoe UI', Arial, sans-serif;
+  font-feature-settings: "ss01","cv11";
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--text);
+  background:
+    radial-gradient(1200px 600px at 90% -200px, rgba(29,112,184,0.06), transparent 60%),
+    radial-gradient(900px 500px at -10% 200px, rgba(0,112,60,0.04), transparent 60%),
+    var(--surface-2);
+  background-attachment: fixed;
+}
+
+/* Undo Bootstrap container-fluid padding */
+.container-fluid { padding: 0 !important; margin: 0 !important; max-width: none !important; }
+
+a { color: var(--blue); }
+a:focus {
+  outline: 3px solid var(--yellow);
+  outline-offset: 0;
+  background-color: var(--yellow);
+  color: var(--text);
+  text-decoration: none;
+  box-shadow: 0 -2px var(--yellow), 0 4px var(--text);
+}
+
+.container {
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* ---------- Header (GOV.UK with subtle gradient) ----------------------- */
+.gov-header {
+  position: relative;
+  background:
+    linear-gradient(180deg, #0b0c0c 0%, #141b24 100%);
+  border-bottom: 10px solid var(--blue);
+  color: #fff;
+}
+.gov-header__inner {
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.gov-header__crown {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 28px;
+  letter-spacing: 0.5px;
+  line-height: 1;
+}
+.gov-header__crown:focus { background: var(--yellow); color: var(--text); }
+.gov-header__divider {
+  width: 1px;
+  height: 28px;
+  background: rgba(255,255,255,0.22);
+}
+.gov-header__service {
+  font-weight: 600;
+  font-size: 20px;
+  color: #fff;
+  letter-spacing: -0.01em;
+}
+
+/* ---------- Phase banner ----------------------------------------------- */
+.phase-banner {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.phase-banner__inner {
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 12px 24px;
+  font-size: 14px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ---------- Hero ------------------------------------------------------- */
+.hero {
+  padding: 48px 0 8px;
+}
+.hero__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  background: var(--blue-soft);
+  color: var(--blue-dark);
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+.hero__eyebrow-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--blue);
+  box-shadow: 0 0 0 4px rgba(29,112,184,0.18);
+}
+.hero__title {
+  font-weight: 800;
+  font-size: clamp(30px, 4vw, 44px);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin: 0 0 10px;
+  color: var(--text);
+}
+.hero__subtitle {
+  font-size: 18px;
+  color: var(--text-muted);
+  max-width: 64ch;
+  margin: 0 0 24px;
+}
+
+/* ---------- Mode switch (Manual / Automatic) --------------------------- */
+.mode-switch { margin-top: 8px; }
+
+.mode-switch .nav,
+.mode-switch .nav-pills {
+  display: inline-flex;
+  list-style: none;
+  margin: 0 0 26px;
+  padding: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  box-shadow: var(--shadow-xs);
+  gap: 2px;
+}
+.mode-switch .nav > li > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-decoration: none;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  transition: background-color 180ms var(--ease), color 180ms var(--ease);
+}
+.mode-switch .nav > li > a:hover { color: var(--text); background: var(--surface-3); }
+.mode-switch .nav > li.active > a,
+.mode-switch .nav > li.active > a:hover,
+.mode-switch .nav > li.active > a:focus {
+  background: var(--text);
+  color: #fff;
+  box-shadow: var(--shadow-sm);
+}
+
+/* Shiny adds these anchor attrs when tabs are generated — be defensive */
+.nav-pills > li > a { border-radius: 999px; }
+
+.tab-content > .tab-pane { display: none; }
+.tab-content > .tab-pane.active { display: block; animation: fade-up 260ms var(--ease); }
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- Step cards ------------------------------------------------- */
+.step-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 18px;
+  overflow: hidden;
+  transition: box-shadow 200ms var(--ease), transform 200ms var(--ease);
+}
+.step-card:focus-within {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+
+.step-card__head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(180deg, var(--surface) 0%, var(--surface-2) 100%);
+}
+.step-card__num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: var(--text);
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  flex: 0 0 auto;
+  box-shadow: 0 0 0 4px var(--surface), 0 0 0 5px var(--border);
+}
+.step-card__title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+.step-card__meta {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--text-subtle);
+}
+.step-card__body {
+  padding: 22px 24px;
+}
+
+.hint {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin: 0 0 14px;
+}
+.hint--sm { font-size: 13px; }
+
+/* ---------- Inline label + input (contacts) ---------------------------- */
+.inline-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--surface-2);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-sm);
+}
+.inline-field__label {
+  font-size: 13px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+.inline-field .shiny-input-container { width: auto; min-width: 240px; margin: 0; }
+
+/* ---------- Form controls ---------------------------------------------- */
+.govuk-form-group { margin-bottom: 16px; }
+.govuk-form-group:last-child { margin-bottom: 0; }
+
+.govuk-label {
+  display: block;
+  font-weight: 600;
+  font-size: 15px;
+  margin-bottom: 6px;
+  color: var(--text);
+}
+
+.govuk-input,
+.govuk-select,
+.shiny-input-container input[type=text],
+.shiny-input-container input[type=number],
+.shiny-input-container input[type=email] {
+  font: inherit;
+  font-size: 16px;
+  width: 100%;
+  max-width: 360px;
+  height: 42px;
+  padding: 8px 12px;
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  color: var(--text);
+  transition: box-shadow 150ms var(--ease);
+}
+.govuk-input:focus,
+.govuk-select:focus,
+.shiny-input-container input[type=text]:focus,
+.shiny-input-container input[type=number]:focus {
+  outline: 3px solid var(--yellow);
+  outline-offset: 0;
+  box-shadow: inset 0 0 0 2px;
+}
+
+/* Shiny fileInput — restyled as a dropzone --------------------------- */
+.shiny-input-container .form-group.shiny-input-container { margin: 0; }
+.shiny-input-container input[type=file] { display: none; }
+.input-group.shiny-input-container { width: 100%; }
+
+/* fileInput renders a <div class=input-group><label class="input-group-btn"> */
+.input-group > .input-group-btn > .btn-file,
+.btn.btn-default.btn-file {
+  background: var(--surface) !important;
+  border: 2px dashed var(--blue) !important;
+  color: var(--blue-dark) !important;
+  font-weight: 700 !important;
+  border-radius: var(--radius-sm) !important;
+  padding: 10px 16px !important;
+  height: auto !important;
+  transition: background-color 160ms var(--ease), border-color 160ms var(--ease);
+}
+.btn.btn-default.btn-file:hover {
+  background: var(--blue-soft) !important;
+  border-style: solid !important;
+}
+.input-group > input[type=text] {
+  background: var(--surface-2);
+  border-left: 0 !important;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+.shiny-file-input-progress .progress {
+  height: 6px; border-radius: 999px; overflow: hidden; margin-top: 8px;
+  background: var(--surface-3);
+}
+.shiny-file-input-progress .progress-bar { background: var(--blue); }
+
+/* ---------- Buttons ---------------------------------------------------- */
+.govuk-button {
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  padding: 11px 18px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: #fff;
+  background-color: var(--green);
+  box-shadow: 0 1px 2px rgba(0,45,24,0.25), inset 0 -2px 0 rgba(0,0,0,0.15);
+  text-align: center;
+  cursor: pointer;
+  margin: 0 10px 10px 0;
+  text-decoration: none;
+  transition: transform 120ms var(--ease), background-color 160ms var(--ease), box-shadow 160ms var(--ease);
+}
+.govuk-button:hover { background-color: #005a30; color: #fff; transform: translateY(-1px); }
+.govuk-button:active { transform: translateY(0); box-shadow: 0 1px 1px rgba(0,0,0,0.15) inset; }
+.govuk-button:focus {
+  outline: 3px solid var(--yellow);
+  outline-offset: 2px;
+  color: var(--text);
+  background-color: var(--yellow);
+  border-color: var(--text);
+}
+
+.govuk-button--blue {
+  background-color: var(--blue);
+  box-shadow: 0 1px 2px rgba(0,48,120,0.3), inset 0 -2px 0 rgba(0,0,0,0.15);
+}
+.govuk-button--blue:hover { background-color: var(--blue-dark); }
+
+.govuk-button--secondary {
+  background-color: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-xs);
+}
+.govuk-button--secondary:hover { background-color: var(--surface-3); }
+
+.govuk-button--warning {
+  background-color: var(--red);
+  box-shadow: 0 1px 2px rgba(110,21,9,0.3), inset 0 -2px 0 rgba(0,0,0,0.15);
+}
+.govuk-button--warning:hover { background-color: #aa2a16; }
+
+.govuk-button.shiny-download-link { text-decoration: none; }
+
+.btn-group-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  align-items: center;
+  margin-top: 4px;
+}
+
+/* ---------- Period toggle --------------------------------------------- */
+.period-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+.period-block { display: flex; flex-direction: column; gap: 8px; }
+
+.period-toggle-group {
+  display: inline-flex;
+  padding: 4px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  gap: 2px;
+}
+.period-toggle-group .govuk-button {
+  margin: 0;
+  box-shadow: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  font-weight: 600;
+  padding: 8px 14px;
+}
+.period-toggle-group .govuk-button:hover {
+  background: var(--surface);
+  color: var(--text);
+  transform: none;
+}
+.period-toggle-group .govuk-button.active {
+  background: var(--text);
+  color: #fff;
+  box-shadow: var(--shadow-sm);
+}
+
+/* ---------- Tags ------------------------------------------------------- */
+.govuk-tag {
+  display: inline-flex;
+  align-items: center;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  padding: 5px 10px;
+  color: #fff;
+  background-color: var(--blue);
+  text-transform: uppercase;
+  border-radius: 999px;
+  line-height: 1.2;
+}
+.govuk-tag--green  { background-color: var(--green); }
+.govuk-tag--red    { background-color: var(--red); }
+.govuk-tag--amber  { background-color: var(--orange); }
+.govuk-tag--grey   { background-color: var(--text-muted); color: #fff; }
+
+.file-tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 4px;
+}
+.file-tag-row .govuk-tag { margin: 0; }
+
+.month-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  margin-left: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-radius: 999px;
+}
+.month-status--confirmed { background-color: var(--green-soft); color: var(--green-dark); }
+.month-status--pending   { background-color: var(--orange-soft); color: #8a3b0a; }
+
+/* ---------- Preview section ------------------------------------------- */
+.preview-section {
+  margin-top: 48px;
+  padding-top: 40px;
+  border-top: 1px solid var(--border);
+}
+.preview-section__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.preview-section__title {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+.preview-section__sub {
+  color: var(--text-muted);
+  font-size: 15px;
+}
+
+.preview-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 20px;
+  overflow: hidden;
+  scroll-margin-top: 24px;
+  transition: box-shadow 200ms var(--ease);
+}
+.preview-card:target,
+.preview-card.is-active {
+  box-shadow: var(--shadow-md);
+}
+.preview-card__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(180deg, var(--surface) 0%, var(--surface-2) 100%);
+}
+.preview-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  background: var(--blue-soft);
+  color: var(--blue-dark);
+}
+.preview-card__title { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+.preview-card__badge { margin-left: auto; font-size: 12px; color: var(--text-subtle); }
+.preview-card__body { padding: 22px; }
+.preview-card__body--scroll { max-height: 520px; overflow: auto; }
+
+/* Empty state via :empty — Shiny renders nothing into uiOutput until the
+   server assigns content, so this CSS shows a friendly placeholder. */
+.preview-pane:empty::before {
+  content: attr(data-empty);
+  display: block;
+  text-align: center;
+  color: var(--text-subtle);
+  font-size: 14px;
+  padding: 28px 16px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+/* ---------- Tables ----------------------------------------------------- */
+.stats-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  margin: 0 0 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.stats-table th {
+  background-color: var(--text);
+  color: #fff;
+  font-weight: 700;
+  padding: 10px 10px;
+  text-align: left;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.stats-table td {
+  padding: 10px;
+  border-top: 1px solid var(--border);
+  background-color: #fff;
+}
+.stats-table tr:nth-child(even) td { background-color: var(--surface-2); }
+.stats-table tr:hover td { background-color: var(--blue-soft); }
+
+.stat-positive { color: var(--green); font-weight: 700; }
+.stat-negative { color: var(--red); font-weight: 700; }
+.stat-neutral  { color: var(--text-muted); }
+
+/* ---------- Top-ten list ---------------------------------------------- */
+.top-ten-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  counter-reset: item;
+  display: grid;
+  gap: 8px;
+}
+.top-ten-list li {
+  padding: 14px 16px 14px 52px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--blue);
+  border-radius: var(--radius-sm);
+  position: relative;
+  font-size: 15px;
+  line-height: 1.4;
+  box-shadow: var(--shadow-xs);
+}
+.top-ten-list li::before {
+  counter-increment: item;
+  content: counter(item);
+  position: absolute;
+  left: 14px; top: 12px;
+  font-weight: 800;
+  font-size: 18px;
+  color: var(--blue);
+}
+
+.govuk-list { padding-left: 20px; }
+.govuk-list li { margin-bottom: 5px; }
+
+/* ---------- Notifications (toast) ------------------------------------- */
+.shiny-notification {
+  position: fixed !important;
+  top: 20px !important;
+  right: 20px !important;
+  left: auto !important;
+  bottom: auto !important;
+  transform: none !important;
+  width: 360px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--blue);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-lg);
+  padding: 14px 18px 14px 16px;
+  z-index: 99999;
+  animation: toast-in 220ms var(--ease);
+}
+.shiny-notification-message {
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--text);
+  line-height: 1.45;
+}
+.shiny-notification .progress {
+  height: 4px;
+  background-color: var(--surface-3);
+  border-radius: 999px;
+  margin-top: 10px;
+  overflow: hidden;
+}
+.shiny-notification .progress-bar {
+  background-color: var(--blue);
+  border-radius: 999px;
+}
+.shiny-notification-close {
+  position: absolute;
+  top: 6px; right: 8px;
+  cursor: pointer;
+  color: var(--text-subtle);
+  font-size: 18px;
+  line-height: 1;
+  padding: 4px;
+  background: transparent;
+  border: 0;
+}
+.shiny-notification-close:hover { color: var(--text); }
+
+@keyframes toast-in {
+  from { transform: translateX(12px); opacity: 0; }
+  to   { transform: translateX(0); opacity: 1; }
+}
+
+/* ---------- Spinner --------------------------------------------------- */
+.loader {
+  border: 3px solid var(--surface-3);
+  border-top: 3px solid var(--blue);
+  border-radius: 50%;
+  width: 22px; height: 22px;
+  animation: spin 0.9s linear infinite;
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 10px;
+}
+.loader-block {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 0;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- Dashboard-card (used by server outputs) ------------------- */
+.dashboard-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  margin-bottom: 16px;
+  overflow: hidden;
+  box-shadow: var(--shadow-xs);
+}
+.dashboard-card__header {
+  background: var(--text);
+  color: #fff;
+  padding: 10px 16px;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+}
+.dashboard-card__content { padding: 16px 18px; }
+
+/* ---------- Section breaks -------------------------------------------- */
+.govuk-section-break {
+  margin: 22px 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+
+/* ---------- Footer ---------------------------------------------------- */
+.gov-footer {
+  margin-top: 64px;
+  padding: 24px 0;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 13px;
+}
+.gov-footer__inner {
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* ---------- Utilities & accessibility --------------------------------- */
+.u-visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap; border: 0;
+}
+
+/* ---------- Responsive breakpoints ------------------------------------ */
+@media (max-width: 720px) {
+  .hero { padding-top: 32px; }
+  .hero__title { font-size: 28px; }
+  .mode-switch .nav { display: flex; flex-wrap: wrap; width: 100%; }
+  .mode-switch .nav > li > a { padding: 8px 14px; font-size: 14px; }
+  .step-card__body { padding: 18px; }
+  .shiny-notification {
+    width: auto !important;
+    left: 12px !important;
+    right: 12px !important;
+  }
+}
+
+@media (min-width: 900px) {
+  .period-grid { grid-template-columns: 1fr 1fr; gap: 24px; }
+}
