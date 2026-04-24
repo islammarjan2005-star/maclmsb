@@ -1,35 +1,51 @@
 library(shiny)
 
-# ---- UI helpers ------------------------------------------------------------
+# ---- Small inline SVG icons (tree-shaken, no external deps) --------------
+icon_svg <- function(path, size = 18, stroke = "currentColor") {
+  tags$svg(
+    xmlns = "http://www.w3.org/2000/svg", width = size, height = size,
+    viewBox = "0 0 24 24", fill = "none", stroke = stroke,
+    `stroke-width` = "2", `stroke-linecap` = "round", `stroke-linejoin` = "round",
+    HTML(path)
+  )
+}
+icon_calendar  <- function() icon_svg('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>')
+icon_users     <- function() icon_svg('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>')
+icon_upload    <- function() icon_svg('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>')
+icon_database  <- function() icon_svg('<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/>')
+icon_sliders   <- function() icon_svg('<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>')
+icon_rocket    <- function() icon_svg('<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>')
+icon_bar_chart <- function() icon_svg('<line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/>')
+icon_list      <- function() icon_svg('<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>')
+icon_file_text <- function() icon_svg('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/>')
+icon_globe     <- function() icon_svg('<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>')
 
-# Numbered step card wrapping a step's contents.
-step_card <- function(number, title, ..., meta = NULL) {
+# ---- UI helpers -----------------------------------------------------------
+
+step_card <- function(number, icon, title, ..., meta = NULL) {
   div(class = "step-card",
-      div(class = "step-card__number", as.character(number)),
-      div(class = "step-card__body",
-          div(class = "step-card__title-row",
-              h2(class = "step-card__title", title),
-              if (!is.null(meta)) meta
-          ),
-          ...
-      )
+      div(class = "step-card__head",
+          div(class = "step-card__num", as.character(number)),
+          icon,
+          h2(class = "step-card__title", title),
+          if (!is.null(meta)) div(class = "step-card__meta", meta)
+      ),
+      div(class = "step-card__body", ...)
   )
 }
 
-# Reference-month card used by both modes (id differs per mode).
 ref_month_card <- function(number, input_id, auto_detected = FALSE) {
   step_card(
-    number,
-    "Reference month",
+    number, icon_calendar(), "Reference month",
     if (auto_detected) {
       tagList(
-        p(class = "govuk-hint",
-          "Auto-detected from the database. Edit if you need to override."),
+        p(class = "hint",
+          "Auto-detected from the database. Edit the value if you need to override it."),
         uiOutput(input_id)
       )
     } else {
       tagList(
-        p(class = "govuk-hint",
+        p(class = "hint",
           "Type the publication month (e.g. March 2026). Used for ONS download links."),
         textInput(input_id, label = NULL,
                   placeholder = "e.g. March 2026", width = "320px")
@@ -38,15 +54,13 @@ ref_month_card <- function(number, input_id, auto_detected = FALSE) {
   )
 }
 
-# Internal-contacts card.
 contacts_card <- function(number, input_id) {
   step_card(
-    number,
-    "Internal contacts",
-    p(class = "govuk-hint",
-      "Shown on the briefing under OFFICIAL-SENSITIVE as the person to contact for external lines."),
-    div(class = "contact-inline",
-        span(class = "contact-inline__label",
+    number, icon_users(), "Internal contacts",
+    p(class = "hint",
+      "Appears on the briefing under OFFICIAL-SENSITIVE as the contact for external lines."),
+    div(class = "inline-field",
+        span(class = "inline-field__label",
              "OFFICIAL-SENSITIVE – Internal Briefing – For external lines please contact"),
         textInput(input_id, label = NULL, value = "",
                   placeholder = "e.g. John Smith and Jane Doe",
@@ -55,85 +69,95 @@ contacts_card <- function(number, input_id) {
   )
 }
 
-# Manual-mode upload card.
 upload_card <- function(number) {
   step_card(
-    number,
-    "Upload ONS spreadsheets",
-    p(class = "govuk-hint",
-      "Click a grey tag below to open its ONS download page. OECD data is fetched automatically."),
+    number, icon_upload(), "Upload ONS spreadsheets",
+    p(class = "hint",
+      "Click a grey tag to open the ONS download page. OECD data is fetched automatically."),
     uiOutput("oecd_auto_status"),
     uiOutput("upload_status"),
-    div(class = "govuk-form-group",
-        fileInput("upload_files", "Upload ONS Excel files",
+    div(class = "govuk-form-group", style = "margin-top: 14px;",
+        fileInput("upload_files", "Upload files",
                   accept = c(".xlsx", ".csv"),
                   multiple = TRUE, width = "100%"),
-        p(class = "govuk-hint govuk-hint--sm",
-          "Drag or select files. Auto-detected by name: A01, HR1, X09, RTISA, CLA01, X02, OECD.")
+        p(class = "hint hint--sm",
+          "Drag files into the upload area or click to browse. Auto-detected by name: A01, HR1, X09, RTISA, CLA01, X02, OECD.")
     )
   )
 }
 
-# Period-selection card (manual / auto variants produce different uiOutputs).
+auto_source_card <- function(number) {
+  step_card(
+    number, icon_database(), "Data source",
+    p(class = "hint",
+      "Reading directly from the live database — no upload needed. OECD data is fetched automatically."),
+    uiOutput("oecd_auto_status")
+  )
+}
+
 periods_card <- function(number, vac_output_id, pay_output_id) {
   step_card(
-    number,
-    "Select reporting periods",
-    p(class = "govuk-hint",
-      "Pick aligned or latest series for vacancies and payroll."),
-    div(class = "period-block",
-        tags$label(class = "govuk-label govuk-label--strong", "Vacancies"),
-        uiOutput(vac_output_id)
-    ),
-    div(class = "period-block",
-        tags$label(class = "govuk-label govuk-label--strong", "Payroll employees"),
-        uiOutput(pay_output_id)
+    number, icon_sliders(), "Select reporting periods",
+    p(class = "hint",
+      "Choose whether each series shows its aligned or latest period."),
+    div(class = "period-grid",
+        div(class = "period-block",
+            tags$label(class = "govuk-label", "Vacancies"),
+            uiOutput(vac_output_id)
+        ),
+        div(class = "period-block",
+            tags$label(class = "govuk-label", "Payroll employees"),
+            uiOutput(pay_output_id)
+        )
     )
   )
 }
 
-# Preview + download card. `previews` is a named list of id=label for the four
-# action buttons; `downloads` is a list of word_id/excel_id.
 actions_card <- function(number, previews, downloads) {
-  build_btn <- function(id, label, tab) {
-    actionButton(id, label,
-                 class = "govuk-button govuk-button--blue",
-                 `data-preview-tab` = tab)
-  }
   step_card(
-    number,
-    "Preview & generate",
-    p(class = "govuk-hint",
-      "Previews appear in the live panel on the right. Downloads use the selections above."),
-    h3(class = "govuk-heading-m", "Preview"),
-    div(class = "govuk-button-group",
-        build_btn(previews$dashboard, "Dashboard", "dashboard"),
-        build_btn(previews$topten,    "Top Ten",   "topten"),
-        build_btn(previews$summary,   "Summary",   "summary"),
-        build_btn(previews$oecd,      "OECD",      "oecd")
+    number, icon_rocket(), "Generate the briefing",
+    p(class = "hint",
+      "Previews appear in the panel below — click a button to render it."),
+    h3(class = "govuk-label", style = "font-size:13px; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-subtle); margin-bottom:10px;", "Preview"),
+    div(class = "btn-group-row",
+        actionButton(previews$dashboard, tagList(icon_bar_chart(), "Dashboard"),
+                     class = "govuk-button govuk-button--blue"),
+        actionButton(previews$topten, tagList(icon_list(), "Top ten"),
+                     class = "govuk-button govuk-button--blue"),
+        actionButton(previews$summary, tagList(icon_file_text(), "Summary"),
+                     class = "govuk-button govuk-button--blue"),
+        actionButton(previews$oecd, tagList(icon_globe(), "OECD"),
+                     class = "govuk-button govuk-button--blue")
     ),
     tags$hr(class = "govuk-section-break"),
-    h3(class = "govuk-heading-m", "Download"),
-    div(class = "govuk-button-group",
-        downloadButton(downloads$word,
-                       "Download Word",
-                       class = "govuk-button govuk-button--blue"),
-        downloadButton(downloads$excel,
-                       "Download Excel",
-                       class = "govuk-button")
+    h3(class = "govuk-label", style = "font-size:13px; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-subtle); margin-bottom:10px;", "Download"),
+    div(class = "btn-group-row",
+        downloadButton(downloads$word,  "Download Word",
+                       class = "govuk-button"),
+        downloadButton(downloads$excel, "Download Excel",
+                       class = "govuk-button govuk-button--secondary")
     )
   )
 }
 
-# Reusable empty-state placeholder for preview panes.
-preview_empty <- function(icon, text) {
-  div(class = "preview-empty",
-      div(class = "preview-empty__icon", icon),
-      div(text)
+preview_card <- function(anchor, icon, title, output_id, scroll = FALSE, empty_hint = NULL) {
+  body_class <- if (scroll) "preview-card__body preview-card__body--scroll"
+                else "preview-card__body"
+  if (is.null(empty_hint)) empty_hint <- "Click the corresponding button above to generate this preview."
+  div(id = paste0("card-", anchor), class = "preview-card",
+      div(class = "preview-card__head",
+          div(class = "preview-card__icon", icon),
+          h3(class = "preview-card__title", title)
+      ),
+      div(class = body_class,
+          div(id = output_id,
+              class = "shiny-html-output preview-pane",
+              `data-empty` = empty_hint)
+      )
   )
 }
 
-# ---- UI --------------------------------------------------------------------
+# ---- UI -------------------------------------------------------------------
 
 ui <- tagList(
   tags$head(
@@ -142,56 +166,63 @@ ui <- tagList(
     tags$meta(name = "viewport",
               content = "width=device-width, initial-scale=1"),
     tags$link(rel = "preconnect", href = "https://fonts.googleapis.com"),
+    tags$link(rel = "preconnect", href = "https://fonts.gstatic.com",
+              crossorigin = NA),
     tags$link(rel = "stylesheet",
               href = paste0(
                 "https://fonts.googleapis.com/css2?",
-                "family=Source+Sans+Pro:wght@400;600;700&display=swap")),
+                "family=Inter:wght@400;500;600;700;800&display=swap")),
     tags$link(rel = "stylesheet", href = "styles.css"),
     tags$script(src = "app.js", defer = NA)
   ),
 
-  # ---- Service header ----------------------------------------------------
-  tags$header(class = "govuk-header", role = "banner",
-    div(class = "govuk-header__container",
-      div(class = "govuk-header__row",
-        tags$a(href = "#", class = "govuk-header__link",
-               span(class = "govuk-header__logotype-text", "GOV.UK")),
-        span(class = "govuk-header__service-name",
-             "Labour Market Statistical Briefing")
-      )
+  # Header --------------------------------------------------------------
+  tags$header(class = "gov-header", role = "banner",
+    div(class = "gov-header__inner",
+        tags$a(href = "#", class = "gov-header__crown", "GOV.UK"),
+        tags$span(class = "gov-header__divider"),
+        tags$span(class = "gov-header__service",
+                  "Labour Market Statistical Briefing")
     )
   ),
 
-  # ---- Phase banner ------------------------------------------------------
-  div(class = "govuk-phase-banner",
-    div(class = "govuk-phase-banner__inner",
+  # Phase banner --------------------------------------------------------
+  div(class = "phase-banner",
+    div(class = "phase-banner__inner",
         span(class = "govuk-tag", "BETA"),
-        span(style = "margin-left: 8px;",
-             "This is a new service — ",
+        span("This is a new service — ",
              tags$a(href = "#", "help us improve it"), ".")
     )
   ),
 
-  # ---- Main ---------------------------------------------------------------
-  tags$main(class = "app-shell", role = "main",
+  # Main ---------------------------------------------------------------
+  tags$main(role = "main",
 
-    # --- Left: configuration ---------------------------------------------
-    tags$section(class = "app-shell__config",
-      h1(class = "govuk-heading-xl",
-         "Labour Market Statistical Briefing"),
-      p(class = "govuk-caption-xl",
-        "Generate the monthly briefing from ONS uploads or directly from the database. ",
-        "Follow the numbered steps, preview on the right, then export."),
+    # Hero
+    div(class = "hero",
+      div(class = "container",
+        span(class = "hero__eyebrow",
+             span(class = "hero__eyebrow-dot"),
+             "Department for Business and Trade"),
+        h1(class = "hero__title",
+           "Labour Market Statistical Briefing"),
+        p(class = "hero__subtitle",
+          "Generate the monthly briefing from an ONS Excel upload or directly from the database. ",
+          "Follow the numbered steps, preview below, and export to Word or Excel.")
+      )
+    ),
 
+    # Configuration + previews
+    div(class = "container",
       div(class = "mode-switch",
         tabsetPanel(
           id = "mode_tabs", type = "pills", selected = "manual",
 
-          # -------- Manual (Excel upload) --------
+          # Manual ---------------------------------------------------
           tabPanel(
             "Manual (Excel upload)",
             value = "manual",
-            div(style = "margin-top: 20px;",
+            div(style = "margin-top: 18px;",
               ref_month_card(1, "ref_month_input", auto_detected = FALSE),
               contacts_card(2, "contact_names"),
               upload_card(3),
@@ -212,17 +243,18 @@ ui <- tagList(
             )
           ),
 
-          # -------- Automatic (database) --------
+          # Automatic ------------------------------------------------
           tabPanel(
             "Automatic (database)",
             value = "automatic",
-            div(style = "margin-top: 20px;",
+            div(style = "margin-top: 18px;",
               ref_month_card(1, "month_status", auto_detected = TRUE),
               contacts_card(2, "auto_contact_names"),
-              periods_card(3,
+              auto_source_card(3),
+              periods_card(4,
                            vac_output_id = "auto_vac_period_buttons",
                            pay_output_id = "auto_pay_period_buttons"),
-              actions_card(4,
+              actions_card(5,
                            previews = list(
                              dashboard = "preview_dashboard",
                              topten    = "preview_topten",
@@ -236,52 +268,34 @@ ui <- tagList(
             )
           )
         )
-      )
-    ),
-
-    # --- Right: sticky live preview --------------------------------------
-    tags$aside(class = "app-shell__preview",
-      `aria-label` = "Live preview",
-      div(class = "preview-card",
-        div(class = "preview-card__header",
-          h2(class = "preview-card__title", "Live preview"),
-          div(class = "preview-card__tabs")
-        ),
-        div(class = "preview-card__body",
-          tabsetPanel(
-            id = "preview_tabs", type = "tabs", selected = "dashboard",
-            tabPanel("Dashboard", value = "dashboard",
-              div(style = "margin-top: 16px;",
-                uiOutput("dashboard_preview")
-              )
-            ),
-            tabPanel("Top Ten", value = "topten",
-              div(style = "margin-top: 16px;",
-                uiOutput("topten_preview")
-              )
-            ),
-            tabPanel("Summary", value = "summary",
-              div(style = "margin-top: 16px;",
-                uiOutput("summary_preview")
-              )
-            ),
-            tabPanel("OECD", value = "oecd",
-              div(style = "margin-top: 16px;",
-                uiOutput("oecd_preview")
-              )
-            )
-          )
-        )
       ),
-      p(class = "govuk-hint govuk-hint--sm",
-        style = "margin-top: 12px;",
-        "Click a preview button on the left to populate the active tab.")
+
+      # Previews section ------------------------------------------------
+      tags$section(class = "preview-section", id = "previews",
+        div(class = "preview-section__head",
+          h2(class = "preview-section__title", "Live preview"),
+          span(class = "preview-section__sub",
+               "Each preview populates when you click its button above.")
+        ),
+        preview_card("dashboard", icon_bar_chart(), "Dashboard",
+                     output_id = "dashboard_preview", scroll = TRUE,
+                     empty_hint = "Click 'Dashboard' above to render the monthly dashboard here."),
+        preview_card("topten", icon_list(), "Top ten statistics",
+                     output_id = "topten_preview", scroll = FALSE,
+                     empty_hint = "Click 'Top ten' above to render the ranked statistics here."),
+        preview_card("summary", icon_file_text(), "Summary",
+                     output_id = "summary_preview", scroll = TRUE,
+                     empty_hint = "Click 'Summary' above to render the briefing summary here."),
+        preview_card("oecd", icon_globe(), "OECD international comparisons",
+                     output_id = "oecd_preview", scroll = TRUE,
+                     empty_hint = "Click 'OECD' above to fetch and render international comparisons.")
+      )
     )
   ),
 
-  # ---- Footer -------------------------------------------------------------
-  tags$footer(class = "govuk-footer", role = "contentinfo",
-    div(class = "govuk-footer__inner",
+  # Footer --------------------------------------------------------------
+  tags$footer(class = "gov-footer", role = "contentinfo",
+    div(class = "gov-footer__inner",
         span("Labour Market Statistics Brief Generator"),
         span("Department for Business and Trade")
     )
